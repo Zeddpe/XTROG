@@ -1,0 +1,51 @@
+name: Build XTROG for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Gerar XTROG.exe
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name XTROG src/xtrog/main.py
+
+      - name: Disponibilizar executável como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: XTROG-Windows
+          path: dist/XTROG.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar executável na página de Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: XTROG - versão mais recente
+          body: |
+            Executável Windows do XTROG.
+
+            Baixe XTROG.exe e abra no Windows. Não é necessário instalar Python.
+          target_commitish: main
+          files: dist/XTROG.exe
+          overwrite_files: true
+          make_latest: true
