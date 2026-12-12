@@ -4,28 +4,28 @@ Aplicativo desktop para Windows, desenvolvido em Python com Tkinter.
 
 ## Quero apenas usar o aplicativo
 
-A forma mais simples é baixar o executável pronto:
+A forma mais simples e baixar o executavel pronto:
 
-1. Abra a página [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
+1. Abra a pagina [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
 2. Baixe **XTROG.exe**.
-3. Dê dois cliques em **XTROG.exe** para abrir.
+3. De dois cliques em **XTROG.exe** para abrir.
 
-Não precisa instalar Python, VS Code ou extensões.
+Nao precisa instalar Python, VS Code ou extensoes.
 
-## Baixei o código-fonte (Code > Download ZIP)
+## Baixei o codigo-fonte (Code > Download ZIP)
 
-O ZIP do botão **Code > Download ZIP** contém o código-fonte, não o executável pronto.
+O ZIP do botao **Code > Download ZIP** contem o codigo-fonte, nao o executavel pronto.
 
-Para gerar o aplicativo a partir do código:
+Para gerar o aplicativo a partir do codigo:
 
 1. Extraia o ZIP para uma pasta do computador.
-2. Instale Python 3.12 ou superior, se ainda não tiver.
-3. Dê dois cliques em `build.bat`.
-4. Aguarde a compilação. O processo cria `XTROG.exe` na pasta principal e tenta abri-lo automaticamente.
+2. De dois cliques em `build.bat`.
+3. Na primeira execucao, o script baixa automaticamente o gerenciador de ferramentas e o Python 3.12 portatil para dentro da pasta do projeto. Depois instala as dependencias e compila o aplicativo.
+4. Ao terminar, o script cria e abre `XTROG.exe` na pasta principal.
 
-Depois disso, basta abrir `XTROG.exe` diretamente. Não é necessário executar o build novamente.
+**Nao e necessario ter Python instalado no Windows.** A primeira compilacao exige conexao com a internet. Os arquivos do Python portatil ficam na pasta oculta `.xtrog-python`; as ferramentas auxiliares ficam em `.xtrog-tools`.
 
-Se o Windows mostrar uma mensagem de erro durante a compilação, mantenha a janela aberta e leia a mensagem exibida.
+Depois da compilacao, basta abrir `XTROG.exe` diretamente. Nao e necessario executar o build novamente.
 
 ## Estrutura do projeto
 
@@ -42,8 +42,10 @@ XTROG/
 └── README.md
 ```
 
-## Compilação automática
+As pastas `.xtrog-python`, `.xtrog-tools` e `build` sao criadas automaticamente durante a compilacao.
 
-A cada atualização na branch `main`, o GitHub Actions compila o aplicativo em um ambiente Windows e publica o executável na página [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
+## Compilacao automatica
 
-O código-fonte fica em `src/xtrog/`.
+A cada atualizacao na branch `main`, o GitHub Actions compila o aplicativo em um ambiente Windows e publica o executavel na pagina [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
+
+O codigo-fonte fica em `src/xtrog/`.
