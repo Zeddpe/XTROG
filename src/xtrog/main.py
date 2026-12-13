@@ -63,7 +63,7 @@ def download_page(url):
 
 
 def clean_url(value, base_url):
-    value = unescape(value.strip()).replace("\\/", "/")
+    value = unescape(value.strip()).replace("\/", "/")
     if value.startswith("//"):
         value = "https:" + value
     return urljoin(base_url, value)
@@ -84,7 +84,7 @@ def find_blogger_links(html, base_url):
     candidates = list(parser.players)
 
     # Alguns temas deixam a URL do player diretamente no HTML ou em atributos.
-    pattern = r"""(?:https?:)?//(?:www\\.)?blogger\\.com/video\\.g\\?[^\\"'<>\\s]+"""
+    pattern = r"""(?:https?:)?//(?:www\.)?blogger\.com/video\.g\?[^\"'<>\s]+"""
     candidates.extend(re.findall(pattern, html, flags=re.IGNORECASE))
 
     found = []
@@ -98,9 +98,9 @@ def find_blogger_links(html, base_url):
 def episode_number(text, href):
     combined = unescape(text or "") + " " + unescape(href or "")
     patterns = (
-        r"epis[oó]dio\\s*[-:#]?\\s*(\\d+)",
-        r"ep\\s*[-:#]?\\s*(\\d+)",
-        r"episode\\s*[-:#]?\\s*(\\d+)",
+        r"epis[oó]dio\s*[-:#]?\s*(\d+)",
+        r"ep\s*[-:#]?\s*(\d+)",
+        r"episode\s*[-:#]?\s*(\d+)",
     )
     for pattern in patterns:
         match = re.search(pattern, combined, flags=re.IGNORECASE)
