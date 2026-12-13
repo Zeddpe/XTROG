@@ -10,7 +10,7 @@ Aplicativo desktop para Windows, desenvolvido em Python com Tkinter.
 
 ## Extrair links dos episodios
 
-O XTROG pode analisar uma pagina publica de anime, localizar os episodios listados e procurar o player incorporado do Blogger em cada pagina de episodio. Os links encontrados sao organizados pelo numero do episodio e podem ser copiados em conjunto.
+O XTROG pode analisar uma pagina publica de anime, localizar temporadas e episodios e procurar o player incorporado do Blogger em cada pagina de episodio. Os resultados sao organizados por temporada e numero do episodio; episodios com o mesmo numero em temporadas diferentes permanecem separados.
 
 1. Abra o XTROG.
 2. Cole o endereco da pagina do anime no campo.
