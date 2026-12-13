@@ -351,7 +351,7 @@ class XTROGApp:
 
     def copy_all(self):
         links = [
-            f"Episódio {item['number']}: {item['blogger_url']}"
+            f"Temporada {item['season']} - Episódio {item['number']}: {item['blogger_url']}"
             for item in self.results if item.get("blogger_url")
         ]
         if not links:
