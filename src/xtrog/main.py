@@ -23,18 +23,20 @@ USER_AGENT = (
 
 
 class PageParser(HTMLParser):
-    """Extrai links de episodios e fontes de players do HTML publico."""
+    """Extrai links de episodios, preservando a temporada em que aparecem."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.anchors = []
         self.players = []
         self._anchor = None
+        self.current_season = 1
+        self._recent_text = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag.lower() == "a":
-            self._anchor = {"href": attrs.get("href", ""), "text": ""}
+            self._anchor = {"href": attrs.get("href", ""), "text": "", "season": self.current_season}
         if tag.lower() in ("iframe", "embed", "source"):
             for key in ("src", "data-src", "data-lazy-src"):
                 value = attrs.get(key)
@@ -46,14 +48,22 @@ class PageParser(HTMLParser):
                 self.players.append(value)
 
     def handle_data(self, data):
+        self._recent_text = (self._recent_text + " " + data)[-160:]
+        season_match = re.search(
+            r"(?:temporada\s*(\d+)|(\d+)\s*temporada)",
+            self._recent_text,
+            flags=re.IGNORECASE,
+        )
+        if season_match:
+            self.current_season = int(season_match.group(1) or season_match.group(2))
         if self._anchor is not None:
             self._anchor["text"] += data
+            self._anchor["season"] = self.current_season
 
     def handle_endtag(self, tag):
         if tag.lower() == "a" and self._anchor is not None:
             self.anchors.append(self._anchor)
             self._anchor = None
-
 
 def download_page(url):
     request = Request(url, headers={"User-Agent": USER_AGENT})
@@ -123,15 +133,17 @@ def extract_episode_pages(anime_url, html):
         if parsed.scheme not in ("http", "https"):
             continue
         if parsed.hostname and parsed.hostname.endswith("animesonlinecc.to"):
-            episodes[number] = full_url
-    return sorted(episodes.items())
-
+            season = int(item.get("season") or 1)
+            episodes[(season, number)] = full_url
+    return sorted(
+        ((season, number, url) for (season, number), url in episodes.items()),
+        key=lambda item: (item[0], item[1]),
+    )
 
 def scan_anime(anime_url, progress_callback):
     parsed = urlparse(anime_url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise ValueError("Cole um endereço HTTP ou HTTPS válido.")
-
     progress_callback("Abrindo a página do anime...")
     anime_html = download_page(anime_url)
     episodes = extract_episode_pages(anime_url, anime_html)
@@ -140,29 +152,18 @@ def scan_anime(anime_url, progress_callback):
             "Não encontrei episódios nessa página. O site pode ter mudado "
             "a estrutura ou bloqueado a leitura automática."
         )
-
     results = []
     total = len(episodes)
-    for index, (number, episode_url) in enumerate(episodes, start=1):
-        progress_callback(f"Analisando episódio {number} ({index}/{total})...")
+    for index, (season, number, episode_url) in enumerate(episodes, start=1):
+        progress_callback(f"Analisando temporada {season}, episódio {number} ({index}/{total})...")
         try:
             episode_html = download_page(episode_url)
             blogger_links = find_blogger_links(episode_html, episode_url)
             for link in blogger_links:
-                results.append({
-                    "number": number,
-                    "episode_url": episode_url,
-                    "blogger_url": link,
-                })
+                results.append({"season": season, "number": number, "episode_url": episode_url, "blogger_url": link})
         except Exception as exc:
-            results.append({
-                "number": number,
-                "episode_url": episode_url,
-                "blogger_url": "",
-                "error": str(exc),
-            })
+            results.append({"season": season, "number": number, "episode_url": episode_url, "blogger_url": "", "error": str(exc)})
     return episodes, results
-
 
 class XTROGApp:
     def __init__(self, root):
@@ -248,10 +249,10 @@ class XTROGApp:
             table_frame, columns=columns, show="headings",
             style="XTROG.Treeview", selectmode="browse"
         )
-        self.table.heading("episode", text="EPISÓDIO")
+        self.table.heading("episode", text="TEMPORADA / EPISÓDIO")
         self.table.heading("status", text="RESULTADO")
         self.table.heading("link", text="LINK DO BLOGGER")
-        self.table.column("episode", width=110, anchor="center", stretch=False)
+        self.table.column("episode", width=170, anchor="center", stretch=False)
         self.table.column("status", width=150, anchor="center", stretch=False)
         self.table.column("link", width=560, anchor="w")
         scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=self.table.yview)
@@ -316,40 +317,30 @@ class XTROGApp:
         self.busy = False
         self.scan_button.config(state="normal", text="Analisar anime")
         self.results = results
-
-        by_number = {}
+        by_episode = {}
         for item in results:
-            by_number.setdefault(item["number"], []).append(item)
-
-        for number, episode_url in episodes:
-            found = by_number.get(number, [])
+            key = (item["season"], item["number"])
+            by_episode.setdefault(key, []).append(item)
+        for season, number, episode_url in episodes:
+            found = by_episode.get((season, number), [])
+            label = f"T{season:02d} • Ep. {number:02d}"
             if found and any(item["blogger_url"] for item in found):
                 for item in found:
                     if item["blogger_url"]:
-                        self.table.insert(
-                            "", "end",
-                            values=(f"Episódio {number}", "Link encontrado", item["blogger_url"])
-                        )
+                        self.table.insert("", "end", values=(label, "Link encontrado", item["blogger_url"]))
             elif found:
                 error = found[0].get("error", "Player Blogger não encontrado")
-                self.table.insert("", "end", values=(f"Episódio {number}", "Não localizado", error))
+                self.table.insert("", "end", values=(label, "Não localizado", error))
             else:
-                self.table.insert(
-                    "", "end",
-                    values=(f"Episódio {number}", "Não localizado", "Player Blogger não encontrado")
-                )
-
+                self.table.insert("", "end", values=(label, "Não localizado", "Player Blogger não encontrado"))
         found_count = sum(1 for item in results if item["blogger_url"])
-        self.count_label.config(text=f"{len(episodes)} episódios • {found_count} links encontrados")
+        season_count = len({season for season, _, _ in episodes})
+        self.count_label.config(text=f"{season_count} temporadas • {len(episodes)} episódios • {found_count} links")
         self.copy_button.config(state="normal" if found_count else "disabled")
         if found_count:
-            self.set_status("Análise concluída. Links públicos do Blogger organizados por episódio.")
+            self.set_status("Análise concluída. Temporadas e episódios organizados separadamente.")
         else:
-            self.set_status(
-                "Os episódios foram encontrados, mas nenhum link Blogger foi identificado. "
-                "O site pode carregar o player dinamicamente."
-            )
-
+            self.set_status("Os episódios foram encontrados, mas nenhum link Blogger foi identificado. O site pode carregar o player dinamicamente.")
     def scan_failed(self, message):
         self.busy = False
         self.scan_button.config(state="normal", text="Analisar anime")
