@@ -122,7 +122,8 @@ def episode_number(text, href):
 def extract_episode_pages(anime_url, html):
     parser = PageParser()
     parser.feed(html)
-    episodes = {}
+    episodes = []
+    seen = set()
     for item in parser.anchors:
         href = (item.get("href") or "").strip()
         number = episode_number(item.get("text", ""), href)
@@ -134,11 +135,11 @@ def extract_episode_pages(anime_url, html):
             continue
         if parsed.hostname and parsed.hostname.endswith("animesonlinecc.to"):
             season = int(item.get("season") or 1)
-            episodes[(season, number)] = full_url
-    return sorted(
-        ((season, number, url) for (season, number), url in episodes.items()),
-        key=lambda item: (item[0], item[1]),
-    )
+            identity = (season, number, full_url)
+            if identity not in seen:
+                seen.add(identity)
+                episodes.append(identity)
+    return sorted(episodes, key=lambda item: (item[0], item[1], item[2]))
 
 def scan_anime(anime_url, progress_callback):
     parsed = urlparse(anime_url)
@@ -319,10 +320,10 @@ class XTROGApp:
         self.results = results
         by_episode = {}
         for item in results:
-            key = (item["season"], item["number"])
+            key = (item["season"], item["number"], item["episode_url"])
             by_episode.setdefault(key, []).append(item)
         for season, number, episode_url in episodes:
-            found = by_episode.get((season, number), [])
+            found = by_episode.get((season, number, episode_url), [])
             label = f"T{season:02d} • Ep. {number:02d}"
             if found and any(item["blogger_url"] for item in found):
                 for item in found:
