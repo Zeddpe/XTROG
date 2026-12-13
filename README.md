@@ -4,28 +4,32 @@ Aplicativo desktop para Windows, desenvolvido em Python com Tkinter.
 
 ## Quero apenas usar o aplicativo
 
-A forma mais simples e baixar o executavel pronto:
-
-1. Abra a pagina [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
+1. Abra [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
 2. Baixe **XTROG.exe**.
-3. De dois cliques em **XTROG.exe** para abrir.
+3. Abra com dois cliques. Nao precisa instalar Python.
 
-Nao precisa instalar Python, VS Code ou extensoes.
+## Extrair links dos episodios
 
-## Baixei o codigo-fonte (Code > Download ZIP)
+O XTROG pode analisar uma pagina publica de anime, localizar os episodios listados e procurar o player incorporado do Blogger em cada pagina de episodio. Os links encontrados sao organizados pelo numero do episodio e podem ser copiados em conjunto.
 
-O ZIP do botao **Code > Download ZIP** contem o codigo-fonte, nao o executavel pronto.
+1. Abra o XTROG.
+2. Cole o endereco da pagina do anime no campo.
+3. Clique em **Analisar anime**.
+4. Aguarde a leitura das paginas dos episodios.
+5. Use **Copiar todos os links** para copiar os enderecos Blogger encontrados.
 
-Para gerar o aplicativo a partir do codigo:
+A extracao depende de o site disponibilizar os episodios e o endereco do player no HTML acessivel. Se o site mudar sua estrutura, exigir verificacao ou carregar o player somente por scripts protegidos, alguns links podem nao ser identificados. O XTROG nao contorna DRM, login ou protecoes de acesso.
 
-1. Extraia o ZIP para uma pasta do computador.
-2. De dois cliques em `build.bat`.
-3. Na primeira execucao, o script baixa automaticamente o gerenciador de ferramentas e o Python 3.12 portatil para dentro da pasta do projeto. Depois instala as dependencias e compila o aplicativo.
-4. Ao terminar, o script cria e abre `XTROG.exe` na pasta principal.
+## Compilar o codigo-fonte sem instalar Python
 
-**Nao e necessario ter Python instalado no Windows.** A primeira compilacao exige conexao com a internet. Os arquivos do Python portatil ficam na pasta oculta `.xtrog-python`; as ferramentas auxiliares ficam em `.xtrog-tools`.
+O ZIP de **Code > Download ZIP** contem o codigo-fonte. Para compilar:
 
-Depois da compilacao, basta abrir `XTROG.exe` diretamente. Nao e necessario executar o build novamente.
+1. Extraia o ZIP.
+2. Execute `build.bat`.
+3. Na primeira execucao, o script baixa o gerenciador de ferramentas e prepara um Python 3.12 portatil dentro da pasta do projeto.
+4. Instala as dependencias, compila e abre `XTROG.exe`.
+
+Nao e necessario instalar Python no Windows. A primeira compilacao exige internet. O Python portatil fica na pasta `.xtrog-python` e as ferramentas auxiliares em `.xtrog-tools`.
 
 ## Estrutura do projeto
 
@@ -42,10 +46,4 @@ XTROG/
 └── README.md
 ```
 
-As pastas `.xtrog-python`, `.xtrog-tools` e `build` sao criadas automaticamente durante a compilacao.
-
-## Compilacao automatica
-
-A cada atualizacao na branch `main`, o GitHub Actions compila o aplicativo em um ambiente Windows e publica o executavel na pagina [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
-
-O codigo-fonte fica em `src/xtrog/`.
+A cada atualizacao na branch `main`, o GitHub Actions compila o aplicativo para Windows e publica o executavel em [Releases](https://github.com/Zeddpe/XTROG/releases/latest).
